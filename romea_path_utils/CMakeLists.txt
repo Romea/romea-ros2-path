@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.10)
 project(romea_path_utils)
 
 # Default to C99
@@ -35,14 +35,15 @@ add_library(${PROJECT_NAME}
     src/path_matching_point2d_conversions.cpp
     src/path_posture2d_conversions.cpp)
 
-ament_target_dependencies(${PROJECT_NAME}
-    rclcpp
-    romea_core_common
-    romea_core_path
-    std_msgs
-    romea_common_msgs
-    romea_common_utils
-    romea_path_msgs)
+target_link_libraries(${PROJECT_NAME} PUBLIC
+  rclcpp::rclcpp
+  romea_core_common::romea_core_common
+  romea_core_path::romea_core_path
+  ${std_msgs_TARGETS}
+  ${romea_common_msgs_TARGETS}
+  romea_common_utils::romea_common_utils
+  ${romea_path_msgs_TARGETS}
+)
 
 target_include_directories(${PROJECT_NAME} PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -58,9 +59,9 @@ ament_export_dependencies(romea_common_msgs)
 ament_export_dependencies(romea_common_utils)
 ament_export_dependencies(romea_path_msgs)
 
-ament_export_include_directories(include)
-ament_export_libraries(${PROJECT_NAME})
-#ament_export_targets(${PROJECT_NAME})
+#ament_export_include_directories(include)
+#ament_export_libraries(${PROJECT_NAME})
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
 
 install(
   DIRECTORY include/
@@ -81,8 +82,9 @@ install(
 if(BUILD_TESTING)
 
     find_package(ament_lint_auto REQUIRED)
-    ament_lint_auto_find_test_dependencies()
     list(APPEND AMENT_LINT_AUTO_EXCLUDE ament_cmake_copyright)
+    list(APPEND AMENT_LINT_AUTO_EXCLUDE ament_cmake_uncrustify)
+    ament_lint_auto_find_test_dependencies()
     add_subdirectory(test)
 
 endif()
